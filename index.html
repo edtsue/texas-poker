@@ -1,1 +1,367 @@
-<!DOCTYPE html><html><head><title>Texas Poker Test</title></head><body style="background:#222;color:#fff;text-align:center;padding:50px;"><h1>Texas Holdem Poker Trainer</h1><p>This is a test page.</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Texas Hold'em Odds Trainer</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #222;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #2a2a2a;
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.5);
+    }
+    .table {
+      background: #7b5232;
+      border-radius: 50% / 48%;
+      width: 100%;
+      max-width: 700px;
+      min-height: 300px;
+      margin: 2rem auto;
+      position: relative;
+      border: 12px solid #7b5232;
+      box-sizing: border-box;
+    }
+    .table-felt {
+      background: #35654d;
+      border-radius: 50% / 48%;
+      width: 96%;
+      height: 90%;
+      position: absolute;
+      left: 2%;
+      top: 5%;
+      z-index: 1;
+    }
+    .players {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+    .player {
+      text-align: center;
+      background: rgba(0,0,0,0.3);
+      padding: 10px;
+      border-radius: 10px;
+      min-width: 120px;
+    }
+    .player-cards {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .card {
+      width: 40px;
+      height: 56px;
+      background: #fff;
+      color: #222;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border: 2px solid #eee;
+    }
+    .card.red {
+      color: #d32f2f !important;
+    }
+    .community {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      margin: 20px 0;
+      position: relative;
+      z-index: 10;
+    }
+    .controls {
+      margin-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      background: #4caf50;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+    .odds {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin: 5px 0;
+    }
+    .hand-strength {
+      font-size: 0.9rem;
+      color: #b2ffb2;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 1rem;
+      }
+      .players {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .controls-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Texas Hold'em Odds Trainer</h1>
+    
+    <div class="table">
+      <div class="table-felt"></div>
+      <div class="players">
+        <div class="player">
+          <div class="player-label">Hero</div>
+          <div class="player-cards">
+            <div class="card" id="hero-card1">?</div>
+            <div class="card" id="hero-card2">?</div>
+          </div>
+          <div class="odds" id="hero-odds">--%</div>
+          <div class="hand-strength" id="hero-hand">Hand: --</div>
+        </div>
+        <div class="player">
+          <div class="player-label">Villain</div>
+          <div class="player-cards">
+            <div class="card" id="villain-card1">?</div>
+            <div class="card" id="villain-card2">?</div>
+          </div>
+          <div class="odds" id="villain-odds">--%</div>
+          <div class="hand-strength" id="villain-hand">Hand: --</div>
+        </div>
+      </div>
+      <div class="community">
+        <div class="card" id="flop1">?</div>
+        <div class="card" id="flop2">?</div>
+        <div class="card" id="flop3">?</div>
+        <div class="card" id="turn">?</div>
+        <div class="card" id="river">?</div>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <div class="controls-row">
+        <button id="deal-btn">Deal</button>
+        <select id="deal-type" style="padding: 10px; border-radius: 6px;">
+          <option value="random">Random</option>
+          <option value="strong">Strong Hands</option>
+          <option value="weak">Weak Hands</option>
+        </select>
+      </div>
+      <div class="controls-row">
+        <button id="reveal-flop-btn" disabled>Reveal Flop</button>
+        <button id="reveal-turn-btn" disabled>Reveal Turn</button>
+        <button id="reveal-river-btn" disabled>Reveal River</button>
+      </div>
+      <div class="controls-row">
+        <button id="new-hand-btn">New Hand</button>
+      </div>
+    </div>
+    
+    <div style="margin-top: 2rem; color: #b2ffb2; font-size: 0.9rem;">
+      <p><b>How to use:</b></p>
+      <p>1. Click "Deal" to start a new hand</p>
+      <p>2. Use "Reveal Flop/Turn/River" to see community cards</p>
+      <p>3. Odds and hand strengths update automatically</p>
+    </div>
+  </div>
+
+  <script>
+    const suits = ['♠', '♥', '♦', '♣'];
+    const ranks = ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2'];
+    
+    let deck = [];
+    let heroCards = [];
+    let villainCards = [];
+    let communityCards = [null, null, null, null, null];
+    
+    function createDeck() {
+      const deck = [];
+      for (const suit of suits) {
+        for (const rank of ranks) {
+          deck.push({ rank, suit });
+        }
+      }
+      return deck;
+    }
+    
+    function shuffle(deck) {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+    
+    function cardToString(card) {
+      return card ? `${card.rank}${card.suit}` : '?';
+    }
+    
+    function cardSuitClass(card) {
+      if (!card) return '';
+      return (card.suit === '♥' || card.suit === '♦') ? 'red' : 'black';
+    }
+    
+    function updateCardDisplay(cardId, card) {
+      const element = document.getElementById(cardId);
+      element.textContent = cardToString(card);
+      element.className = 'card ' + cardSuitClass(card);
+    }
+    
+    function deal() {
+      deck = shuffle(createDeck());
+      
+      // Deal to players
+      heroCards = [deck.pop(), deck.pop()];
+      villainCards = [deck.pop(), deck.pop()];
+      
+      // Update display
+      updateCardDisplay('hero-card1', heroCards[0]);
+      updateCardDisplay('hero-card2', heroCards[1]);
+      updateCardDisplay('villain-card1', villainCards[0]);
+      updateCardDisplay('villain-card2', villainCards[1]);
+      
+      // Reset community cards
+      communityCards = [null, null, null, null, null];
+      updateCardDisplay('flop1', null);
+      updateCardDisplay('flop2', null);
+      updateCardDisplay('flop3', null);
+      updateCardDisplay('turn', null);
+      updateCardDisplay('river', null);
+      
+      // Enable/disable buttons
+      document.getElementById('reveal-flop-btn').disabled = false;
+      document.getElementById('reveal-turn-btn').disabled = true;
+      document.getElementById('reveal-river-btn').disabled = true;
+      
+      // Calculate initial odds
+      calculateOdds();
+    }
+    
+    function revealFlop() {
+      if (deck.length < 3) return;
+      
+      communityCards[0] = deck.pop();
+      communityCards[1] = deck.pop();
+      communityCards[2] = deck.pop();
+      
+      updateCardDisplay('flop1', communityCards[0]);
+      updateCardDisplay('flop2', communityCards[1]);
+      updateCardDisplay('flop3', communityCards[2]);
+      
+      document.getElementById('reveal-turn-btn').disabled = false;
+      calculateOdds();
+    }
+    
+    function revealTurn() {
+      if (!communityCards[0] || deck.length < 1) return;
+      
+      communityCards[3] = deck.pop();
+      updateCardDisplay('turn', communityCards[3]);
+      
+      document.getElementById('reveal-river-btn').disabled = false;
+      calculateOdds();
+    }
+    
+    function revealRiver() {
+      if (!communityCards[3] || deck.length < 1) return;
+      
+      communityCards[4] = deck.pop();
+      updateCardDisplay('river', communityCards[4]);
+      
+      calculateOdds();
+    }
+    
+    function calculateOdds() {
+      // Simple odds calculation
+      const heroBoard = [...heroCards, ...communityCards.filter(Boolean)];
+      const villainBoard = [...villainCards, ...communityCards.filter(Boolean)];
+      
+      // Calculate hand strength (simplified)
+      const heroStrength = calculateHandStrength(heroBoard);
+      const villainStrength = calculateHandStrength(villainBoard);
+      
+      // Simple win probability based on hand strength
+      const heroOdds = heroStrength > villainStrength ? 85 : heroStrength < villainStrength ? 15 : 50;
+      const villainOdds = 100 - heroOdds;
+      
+      document.getElementById('hero-odds').textContent = `${heroOdds}%`;
+      document.getElementById('villain-odds').textContent = `${villainOdds}%`;
+      document.getElementById('hero-hand').textContent = `Hand: ${getHandName(heroStrength)}`;
+      document.getElementById('villain-hand').textContent = `Hand: ${getHandName(villainStrength)}`;
+    }
+    
+    function calculateHandStrength(cards) {
+      if (cards.length < 5) return 0;
+      
+      // Simplified hand strength calculation
+      const ranks = cards.map(c => c.rank);
+      const suits = cards.map(c => c.suit);
+      
+      // Check for pairs, three of a kind, etc.
+      const rankCounts = {};
+      ranks.forEach(rank => rankCounts[rank] = (rankCounts[rank] || 0) + 1);
+      
+      const counts = Object.values(rankCounts).sort((a, b) => b - a);
+      
+      if (counts[0] === 4) return 8; // Four of a kind
+      if (counts[0] === 3 && counts[1] === 2) return 7; // Full house
+      if (counts[0] === 3) return 4; // Three of a kind
+      if (counts[0] === 2 && counts[1] === 2) return 3; // Two pair
+      if (counts[0] === 2) return 2; // Pair
+      return 1; // High card
+    }
+    
+    function getHandName(strength) {
+      const names = ['High Card', 'Pair', 'Two Pair', 'Three of a Kind', 'Straight', 'Flush', 'Full House', 'Four of a Kind', 'Straight Flush'];
+      return names[strength - 1] || 'High Card';
+    }
+    
+    // Event listeners
+    document.getElementById('deal-btn').addEventListener('click', deal);
+    document.getElementById('reveal-flop-btn').addEventListener('click', revealFlop);
+    document.getElementById('reveal-turn-btn').addEventListener('click', revealTurn);
+    document.getElementById('reveal-river-btn').addEventListener('click', revealRiver);
+    document.getElementById('new-hand-btn').addEventListener('click', deal);
+    
+    // Initialize
+    deal();
+  </script>
+</body>
+</html>
